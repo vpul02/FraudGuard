@@ -1,0 +1,20 @@
+# XGBoost training configuration — implementation in Phase 4
+model:
+  objective: binary:logistic
+  eval_metric: aucpr
+  max_depth: 6
+  learning_rate: 0.1
+  n_estimators: 300
+  scale_pos_weight: auto
+  random_state: 42
+
+split:
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  time_column: transaction_timestamp
+
+paths:
+  model_output: ml/artifacts/xgb_fraud_model.json
+  metrics_output: ml/artifacts/training_metrics.json
+  shap_background: ml/artifacts/shap_background.parquet

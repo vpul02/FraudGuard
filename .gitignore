@@ -1,0 +1,46 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+.env.local
+
+# Data & artifacts
+data/raw/
+data/processed/
+data/duckdb/
+*.duckdb
+*.parquet
+ml/artifacts/
+ml/models/*.json
+ml/models/*.pkl
+!ml/models/.gitkeep
+
+# dbt
+dbt_fraud/target/
+dbt_fraud/dbt_packages/
+dbt_fraud/logs/
+dbt_fraud/profiles.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Streamlit
+.streamlit/secrets.toml

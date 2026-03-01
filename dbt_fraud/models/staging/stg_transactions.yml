@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: >
+      Cleaned and type-cast transactions. One row per raw transaction.
+      Adds derived columns: log_amount, is_round_amount, is_high_risk_mcc,
+      country_code, txn_date, txn_hour. This is the canonical input for all
+      downstream feature models.
+    columns:
+      - name: transaction_id
+        description: Unique transaction identifier.
+        tests:
+          - not_null
+          - unique
+
+      - name: txn_at
+        description: UTC timestamp of the transaction.
+        tests:
+          - not_null
+
+      - name: amount
+        description: Transaction amount rounded to 2dp.
+        tests:
+          - not_null
+
+      - name: log_amount
+        description: Natural log of amount (floored at ln(1)=0). Normalises skew.
+        tests:
+          - not_null
+
+      - name: is_round_amount
+        description: 1 if amount >= 1000 and divisible by 100 (structuring pattern).
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: sender_account
+        description: Originating account (uppercase, trimmed).
+        tests:
+          - not_null
+
+      - name: receiver_account
+        description: Destination account or merchant (uppercase, trimmed).
+        tests:
+          - not_null
+
+      - name: merchant_category
+        description: MCC code string.
+        tests:
+          - not_null
+
+      - name: is_high_risk_mcc
+        description: 1 if MCC is in high-risk set (gambling, quasi-cash, crypto).
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: device_id
+        description: Device fingerprint.
+        tests:
+          - not_null
+
+      - name: ip_geo_location
+        description: "Country/city string, e.g. 'US/New York'."
+        tests:
+          - not_null
+
+      - name: country_code
+        description: Two-letter country prefix extracted from ip_geo_location.
+        tests:
+          - not_null
+
+      - name: is_fraud
+        description: Ground-truth fraud label (0=legit, 1=fraud).
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]

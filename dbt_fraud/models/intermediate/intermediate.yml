@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: int_account_velocity
+    description: >
+      Rolling velocity features (1h/24h/7d) per sender_account, plus
+      time-since-last-transaction. One row per transaction.
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+      - name: txn_count_1h
+        description: Number of transactions by the same account in the previous 1 hour.
+        tests: [not_null]
+      - name: txn_amount_1h
+        description: Total amount transacted by the same account in the previous 1 hour.
+        tests: [not_null]
+      - name: txn_count_24h
+        tests: [not_null]
+      - name: txn_amount_24h
+        tests: [not_null]
+      - name: txn_count_7d
+        tests: [not_null]
+      - name: txn_amount_7d
+        tests: [not_null]
+      - name: is_first_txn_for_account
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+  - name: int_geo_features
+    description: >
+      Geographic anomaly signals: geo-jump from previous transaction,
+      country change, and deviation from account's home location.
+      One row per transaction.
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+      - name: is_away_from_home
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: is_away_from_home_country
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+  - name: int_device_features
+    description: >
+      Device-account mismatch signals: new device flag, device diversity.
+      One row per transaction.
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+      - name: is_new_device_for_account
+        description: 1 if this device has never been seen for this account before.
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: account_device_txn_count
+        tests: [not_null]
+      - name: account_distinct_devices
+        tests: [not_null]
+
+  - name: int_mcc_risk
+    description: >
+      MCC risk score joined from the mcc_risk_scores seed table.
+      One row per transaction.
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+      - name: mcc_risk_score
+        description: Normalised 0-1 risk score for the merchant category.
+        tests: [not_null]
+      - name: mcc_is_known
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]

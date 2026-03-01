@@ -1,0 +1,77 @@
+services:
+  # ── Redpanda (Kafka-compatible broker) ─────────────────────────────────────
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.3.1
+    container_name: fraudguard-redpanda
+    command:
+      - redpanda
+      - start
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --pandaproxy-addr internal://0.0.0.0:8082,external://0.0.0.0:18082
+      - --advertise-pandaproxy-addr internal://redpanda:8082,external://localhost:18082
+      - --schema-registry-addr internal://0.0.0.0:8081,external://0.0.0.0:18081
+      - --rpc-addr redpanda:33145
+      - --advertise-rpc-addr redpanda:33145
+      - --mode dev-container
+      - --smp 1
+      - --default-log-level=warn
+    ports:
+      - "19092:19092"   # External Kafka listener  ← clients connect here
+      - "18081:18081"   # Schema Registry (external)
+      - "18082:18082"   # Pandaproxy REST (external)
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ── Topic initialisation (runs once, then exits) ───────────────────────────
+  redpanda-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.3.1
+    container_name: fraudguard-redpanda-init
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        echo "Creating topics..."
+        rpk topic create transactions \
+          --brokers redpanda:9092 \
+          --partitions 3 \
+          --replicas 1 || true
+        rpk topic create transactions.scored \
+          --brokers redpanda:9092 \
+          --partitions 3 \
+          --replicas 1 || true
+        echo "Topics ready:"
+        rpk topic list --brokers redpanda:9092
+    restart: "no"
+
+  # ── Redpanda Console (web UI) ───────────────────────────────────────────────
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.8.0
+    container_name: fraudguard-console
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+      SCHEMA_REGISTRY_URL: http://redpanda:8081
+
+  # ── Prometheus (uncomment in Phase 8) ─────────────────────────────────────
+  # prometheus:
+  #   image: prom/prometheus:v3.1.0
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+
+volumes:
+  redpanda-data:

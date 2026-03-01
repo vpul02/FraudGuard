@@ -1,0 +1,62 @@
+version: 2
+
+# ── Raw source: DuckDB table written by generate_transactions.py ───────────────
+sources:
+  - name: raw
+    description: >
+      Raw transaction layer. Written by data/generate_transactions.py
+      (batch) and ingestion/kafka/consumer.py (streaming).
+    schema: raw
+    tables:
+      - name: raw_transactions
+        description: >
+          PaySim-inspired synthetic transactions.
+          One row per transaction event.
+        columns:
+          - name: transaction_id
+            description: Globally unique transaction identifier (TXN-<hex>).
+            tests:
+              - not_null
+              - unique
+
+          - name: timestamp
+            description: UTC timestamp of the transaction.
+            tests:
+              - not_null
+
+          - name: amount
+            description: Transaction amount in USD. Always > 0.
+            tests:
+              - not_null
+
+          - name: sender_account
+            description: Originating account ID (C-prefixed customer).
+            tests:
+              - not_null
+
+          - name: receiver_account
+            description: Destination account or merchant ID.
+            tests:
+              - not_null
+
+          - name: merchant_category
+            description: Merchant Category Code (MCC string).
+            tests:
+              - not_null
+
+          - name: device_id
+            description: Device fingerprint used for the transaction.
+            tests:
+              - not_null
+
+          - name: ip_geo_location
+            description: "ISO country/city string, e.g. 'US/New York'."
+            tests:
+              - not_null
+
+          - name: is_fraud
+            description: Ground-truth binary fraud label (0=legit, 1=fraud).
+            tests:
+              - not_null
+              - accepted_values:
+                  values: [0, 1]

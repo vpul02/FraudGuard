@@ -1,0 +1,57 @@
+name: fraudguard
+version: "1.0.0"
+config-version: 2
+
+profile: fraudguard
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# ── Model materialisation & schema assignments ─────────────────────────────────
+models:
+  fraudguard:
+    staging:
+      +materialized: view
+      +schema: staging
+
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+
+    marts:
+      +materialized: table
+      +schema: marts
+
+# ── Seeds ──────────────────────────────────────────────────────────────────────
+seeds:
+  fraudguard:
+    mcc_risk_scores:
+      +schema: seeds
+      +column_types:
+        merchant_category: varchar
+        risk_label: varchar
+        historical_fraud_rate: double
+        risk_score: double
+
+# ── Project variables ──────────────────────────────────────────────────────────
+vars:
+  # Source database path — override with env var DUCKDB_PATH if needed
+  duckdb_path: "data/fraud.duckdb"
+
+  # Velocity window definitions (hours)
+  velocity_windows_hours: [1, 24, 168]    # 1h, 24h, 7d
+
+  # Fraud threshold used in downstream scoring
+  fraud_score_threshold: 0.5
+
+  # Minimum transactions before account velocity is meaningful
+  min_account_txn_count: 2

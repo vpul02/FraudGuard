@@ -1,0 +1,130 @@
+version: 2
+
+models:
+  - name: fct_transaction_features
+    description: >
+      Final ML-ready feature table. One row per transaction.
+      Joins staging base with all intermediate feature models to produce
+      a wide feature vector for XGBoost training and real-time inference.
+      Materialised as a TABLE for fast training data reads.
+    columns:
+      - name: transaction_id
+        description: Unique transaction PK.
+        tests:
+          - not_null
+          - unique
+
+      - name: txn_at
+        description: UTC timestamp of the transaction.
+        tests:
+          - not_null
+
+      - name: amount
+        description: Transaction amount (USD, rounded to 2dp).
+        tests:
+          - not_null
+
+      - name: log_amount
+        description: ln(max(amount, 1)) — variance-stabilising transform.
+        tests:
+          - not_null
+
+      - name: is_round_amount
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: txn_count_1h
+        description: Rolling 1-hour transaction count for this sender_account.
+        tests:
+          - not_null
+
+      - name: txn_count_24h
+        tests:
+          - not_null
+
+      - name: txn_count_7d
+        tests:
+          - not_null
+
+      - name: txn_amount_1h
+        tests:
+          - not_null
+
+      - name: txn_amount_24h
+        tests:
+          - not_null
+
+      - name: txn_amount_7d
+        tests:
+          - not_null
+
+      - name: geo_changed
+        description: 1 if geo differs from prior transaction by same account.
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: country_changed
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: is_away_from_home
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: is_away_from_home_country
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: is_new_device_for_account
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: account_device_diversity
+        tests:
+          - not_null
+
+      - name: is_high_risk_mcc
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: mcc_risk_score
+        tests:
+          - not_null
+
+      - name: mcc_is_known
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: heuristic_risk_score
+        description: Weighted sum of risk signals (0–1). Quick-rank proxy, not ML score.
+        tests:
+          - not_null
+
+      - name: is_fraud
+        description: Ground-truth fraud label.
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+      - name: is_first_txn_for_account
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]

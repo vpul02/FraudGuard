@@ -1,0 +1,9 @@
+# Redpanda dev-mode configuration reference
+# Primary broker config is passed via docker-compose command flags.
+#
+# Topics (create in Phase 2):
+#   - transactions.raw
+#   - transactions.scored
+#
+# Example:
+#   docker exec fraudguard-redpanda rpk topic create transactions.raw -p 3

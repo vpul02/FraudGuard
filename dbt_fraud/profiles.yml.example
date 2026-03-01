@@ -1,0 +1,8 @@
+fraudguard:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../data/duckdb/fraud.db"
+      schema: main
+      threads: 4
